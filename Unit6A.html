@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Winds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly 9th grade classroom game, short sentences, clear choices.
+   IDEA: a sea chart of five lands, with shipping routes drawn as trades happen.
+   PICTURE: the world map of five fictional nations.
+   COLOUR and TYPE: sea-glass ocean, five land colours, orange for actions; Barlow Condensed + Barlow.
+   LAYOUT: map and your country on top, projects, then the trade desk, then world news. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f7f7,#0a181d);--ink:light-dark(#13242b,#e4eff1);--mute:light-dark(#566c73,#9ab2b9);--card:light-dark(#fff,#11272e);--line:light-dark(#d3e2e5,#24434c);--sea:light-dark(#bfe1e7,#113641);--sea2:light-dark(#a6d2da,#0d2c35);--acc:#e4572e;--ok:light-dark(#18794e,#4cc38a);--bad:light-dark(#b42c2c,#ff7a7a);--soft:light-dark(#e7f0f1,#16313a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,60px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:23px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:15px;margin:2px 4px 2px 0;white-space:nowrap}.chip i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.scroll{overflow-x:auto}.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tag{font-size:14px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#12313a;color:#eef7f8;padding-block:14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{font:700 26px "Barlow Condensed",sans-serif;margin-right:auto}
+.top .stat b{font-size:20px}
+.top button{background:transparent;color:#eef7f8;border-color:#3f6672}.top button.go{background:var(--acc);border-color:var(--acc)}
+</style>
+<header class="band top"><div class="wrap" id="topbar"><div class="brand">Trade Winds</div></div></header>
+
+<style>
+.map{display:block;width:100%;height:auto;border-radius:18px;background:var(--sea)}
+.map .land{cursor:pointer}
+.map text{font-family:"Barlow Condensed",sans-serif;fill:#13242b;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.map .you{stroke:#13242b;stroke-width:5;stroke-dasharray:14 8}
+.route{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:10 9;animation:dash .9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-19}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:20px 0 0}
+.how div{border-top:3px solid var(--ink);padding-top:10px}
+.rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:22px 0}
+.rnd{border:2px solid var(--line);border-radius:14px;padding:12px 16px}.rnd.now{border-color:var(--acc)}.rnd.done{opacity:.7}
+.rnd b{font:700 21px "Barlow Condensed",sans-serif;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.ncard{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.ncard.off{opacity:.5}.ncard header{padding:14px 18px;color:#13242b}.ncard header h3{margin:0;font-size:30px}
+.ncard .body{padding:14px 18px;flex:1;display:flex;flex-direction:column;gap:8px}.ncard ul{margin:0;padding-left:20px}.ncard button{margin-top:auto}
+.namebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}.namebox input{width:min(100%,320px)}
+</style>
+<main id="intro" class="band"><div class="wrap">
+  <h1>Trade Winds: who needs whom?</h1>
+  <p style="max-width:66ch;font-size:19px;margin:0 0 18px">No country has everything it needs. In this game you will lead three different countries. Each one must build three projects by trading with the rest of the world.</p>
+  <div id="imap"></div>
+  <div class="how">
+    <div><b>1. Check your projects.</b> Each project needs certain resources and money.</div>
+    <div><b>2. Trade.</b> Sell what you have extra. Buy what you are missing.</div>
+    <div><b>3. Build.</b> When you have everything, click Build.</div>
+    <div><b>4. End the year.</b> You get new resources and money each year. You have 6 years.</div>
+  </div>
+  <div class="rounds" id="rounds"></div>
+  <div class="namebox"><label for="sname"><b>Your name</b></label><input id="sname" autocomplete="name" placeholder="First and last name"></div>
+  <h2 id="pickhead">Choose your country</h2>
+  <p class="mute" style="margin-top:-4px">All five countries are made up.</p>
+  <div class="cards" id="cards"></div>
+</div></main>
+
+<style>
+#game .wrap{display:grid;gap:18px}
+.g1{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.g1{grid-template-columns:minmax(0,1fr)}}
+.event{border-left:5px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0}
+.projs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.proj{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.proj.built{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.proj .miss{outline:2px solid var(--bad);outline-offset:-2px}.proj button{margin-top:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tabs button{display:flex;align-items:center;gap:8px}.tabs button.on{border:2px solid var(--ink)}
+.tabs i{width:14px;height:14px;border-radius:4px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--soft);border-radius:12px;padding:12px 14px}
+.line{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.msg{padding:10px 14px;border-radius:10px;margin-top:12px;font-weight:500}.msg.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}.msg.bad{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.news{max-height:300px;overflow:auto;margin:0;padding:0;list-style:none}.news li{padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}.news li.me{font-weight:600}
+</style>
+<main id="game" class="band" hidden><div class="wrap">
+  <div id="event"></div>
+  <div class="g1">
+    <div><div id="gmap"></div><p class="mute" style="margin:6px 0 0;font-size:15px">Click a country on the map to trade with it.</p></div>
+    <div class="card" id="mine"></div>
+  </div>
+  <div class="card"><h3>Your three projects</h3><div class="projs" id="projects"></div></div>
+  <section class="card" id="trade"></section>
+  <div class="card"><h3>World news</h3><ul class="news" id="news"></ul></div>
+</div></main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.stats b{display:block;font:700 34px "Barlow Condensed",sans-serif}
+.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}.bar .t{height:18px;background:var(--soft);border-radius:6px;overflow:hidden}.bar .t i{display:block;height:100%}
+.q{margin:16px 0}.q label{font-weight:600;display:block;margin-bottom:6px}.q textarea{width:100%;min-height:90px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
+table{border-collapse:collapse;width:100%}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600}
+.data th[scope=row]{color:var(--ink);min-width:11em}.data td{min-width:9em}
+.bar.wide{grid-template-columns:6em minmax(0,1fr) 6.5em}
+.likert{border:0;padding:0;margin:0;min-width:0}.likert legend{padding:0;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.opts label{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:center;font-weight:600;background:var(--card)}
+.opts label span{font:700 28px "Barlow Condensed",sans-serif}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.opts label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}.opts label{flex-direction:row;gap:12px;justify-content:flex-start;padding:8px 14px}}
+</style>
+<main id="debrief" class="band" hidden><div class="wrap" id="dbody"></div></main>
+<main id="final" class="band" hidden><div class="wrap" id="fbody"></div></main>
+
+<style>.terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px}.terms dt{font-weight:700;margin-top:10px}.terms dd{margin:0}.terms summary{font:700 24px "Barlow Condensed",sans-serif;cursor:pointer;min-height:44px}</style>
+<footer class="band terms" style="border-top:1px solid var(--line)"><div class="wrap"><details><summary>Key words</summary><dl>
+<dt>Globalization</dt><dd>Countries around the world becoming more connected through trade, money and ideas.</dd>
+<dt>Interdependence</dt><dd>Countries depending on each other for things they cannot make or find themselves.</dd>
+<dt>Natural resources</dt><dd>Things that come from nature, like oil, minerals, wood and cotton.</dd>
+<dt>Technology</dt><dd>Machines and electronics made in factories. They usually cost more than natural resources.</dd>
+<dt>Export / import</dt><dd>An export is something a country sells to another country. An import is something it buys from another country.</dd>
+<dt>Developed / developing</dt><dd>A developed country is wealthy with many industries. A developing country has less money and fewer factories.</dd>
+</dl></details></div></footer>
+
+<script>
+{
+const RES={oil:['Oil',15,'#3d454a'],minerals:['Minerals',15,'#2f5bb0'],wood:['Wood',5,'#5f7f37'],food:['Food',5,'#d8ae2e'],cotton:['Cotton',10,'#b8b2a4'],tech:['Technology',40,'#16a090']};
+const RK=Object.keys(RES);
+const TIER={wealthy:'Wealthy country',middle:'Middle-income country',developing:'Developing country'};
+const MAXY=6;
+const NATIONS=[
+{id:'aurelia',name:'Aurelia',tier:'wealthy',color:'#e8b23a',money:400,income:40,
+ blurb:'A rich country with big companies and factories. It makes technology but has almost no minerals.',
+ stock:{tech:8,food:6,wood:2,oil:1},prod:{tech:2,food:1},
+ projects:[{n:'Electric cars',need:{minerals:3,tech:2},cost:60},{n:'Smartphones',need:{minerals:3,tech:2},cost:50},{n:'Clothing brand',need:{cotton:3,oil:1},cost:40}],
+ map:[235,145,175,96,3]},
+{id:'veloria',name:'Veloria',tier:'middle',color:'#6fa7e3',money:200,income:25,
+ blurb:'A growing country with car and clothing factories. It must buy oil and minerals.',
+ stock:{cotton:3,wood:3,tech:2,food:2},prod:{cotton:1,tech:1},
+ projects:[{n:'Car factory',need:{oil:2,minerals:2,tech:1},cost:50},{n:'Textile mill',need:{cotton:4,oil:1},cost:30},{n:'Electric grid',need:{minerals:1,wood:2,tech:1},cost:40}],
+ map:[750,128,135,78,7]},
+{id:'kestria',name:'Kestria',tier:'middle',color:'#a58ce0',money:200,income:25,
+ blurb:'A country with oil fields and farms. It has few factories and must buy technology.',
+ stock:{oil:8,food:6,wood:2},prod:{oil:2,food:1},
+ projects:[{n:'Oil refinery',need:{oil:3,tech:2},cost:50},{n:'Food factory',need:{food:3,wood:1,tech:1},cost:30},{n:'Solar farm',need:{minerals:2,tech:1},cost:40}],
+ map:[515,292,112,72,11]},
+{id:'nuvaro',name:'Nuvaro',tier:'developing',color:'#5cbd8c',money:20,income:15,
+ blurb:'A poor country with large mines full of valuable minerals. It has very little money and no factories.',
+ stock:{minerals:8,wood:4},prod:{minerals:2,wood:1},
+ projects:[{n:'Schools',need:{wood:2,tech:1},cost:20},{n:'Clean water',need:{minerals:1,oil:1,tech:1},cost:30},{n:'Farms',need:{food:3},cost:10}],
+ map:[235,425,145,88,5]},
+{id:'esmera',name:'Esmera',tier:'developing',color:'#ec8574',money:20,income:15,
+ blurb:'A poor country with minerals, cotton and forests. Most people work on small farms.',
+ stock:{minerals:6,cotton:6,wood:4},prod:{minerals:1,cotton:1,wood:1},
+ projects:[{n:'Hospital',need:{tech:1,wood:2},cost:20},{n:'Power plant',need:{oil:2,tech:1},cost:20},{n:'Railway',need:{wood:2,oil:1},cost:10}],
+ map:[785,418,150,92,9]}];
+const ROUNDS=[{tier:'wealthy',t:'Round 1',d:'Play as Aurelia, the wealthy country'},{tier:'middle',t:'Round 2',d:'Choose Veloria or Kestria (middle-income)'},{tier:'developing',t:'Round 3',d:'Choose Nuvaro or Esmera (developing)'}];
+const SCALE=['Very easy','Easy','In between','Hard','Very hard'];
+const FQS=['Which country was the easiest to play, and which was the hardest? Use your ratings and at least two numbers from the data table to explain why.',
+'Compare what you earned selling natural resources with what you spent buying technology in each round. How did the high price of technology affect developing countries like Nuvaro and Esmera?',
+'Do all countries benefit equally from global trade? Explain using examples from at least two rounds.'];
+const EVENTS=[
+{t:'Oil prices go up',d:'Oil now costs $5 more.',w:'Countries that buy oil pay more. Kestria, which sells oil, earns more.',f:()=>G.price.oil+=5},
+{t:'Mineral prices fall',d:'Minerals now cost $5 less.',w:'Countries that depend on selling one resource lose money when its price drops.',f:()=>G.price.minerals=Math.max(5,G.price.minerals-5)},
+{t:'Drought in Kestria',d:'Kestria loses 2 food.',w:'A disaster in one country can affect food supplies for others.',f:()=>{const k=N('kestria');k.stock.food=Math.max(0,k.stock.food-2)}},
+{t:'Shipping problems',d:'A blocked canal slows cargo ships. Every country pays $10.',w:'Global trade means a problem far away can affect everyone.',f:()=>G.N.forEach(n=>n.money=Math.max(0,n.money-10))},
+{t:'Technology gets cheaper',d:'Technology now costs $10 less.',w:'Cheaper technology helps countries that must buy it.',f:()=>G.price.tech-=10},
+{t:'An Aurelian company opens a mine in Nuvaro',d:'Nuvaro gets $20. Aurelia gets 2 minerals.',w:'Investment brings money and jobs, but much of the resources go back to the wealthy country.',f:()=>{N('nuvaro').money+=20;N('aurelia').stock.minerals+=2}}];
+
+const $=s=>document.querySelector(s);
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chip=(r,q,cls='')=>`<span class="chip ${cls}"><i style="background:${RES[r][2]}"></i>${RES[r][0]}${q!==undefined?` <b>${q}</b>`:''}</span>`;
+function load(){try{return JSON.parse(localStorage.getItem('tradewinds-v3'))}catch(e){return null}}
+function save(){try{localStorage.setItem('tradewinds-v3',JSON.stringify(S))}catch(e){}}
+let S=load()||{name:'',round:0,results:[],answers:{}};
+let G=null,partner=null,msg=null;
+
+/* map */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function blob(cx,cy,rx,ry,seed,n=14){const r=rng(seed*977+13),p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=.78+r()*.36;p.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}
+ let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d+'Z'}
+function buildMap(el){
+ let g='';for(let x=50;x<1000;x+=100)g+=`<path d="M${x},0V560"/>`;for(let y=40;y<560;y+=80)g+=`<path d="M0,${y}H1000"/>`;
+ const isl=[[470,90,26,14,2],[620,470,30,16,4],[90,290,22,14,6],[930,270,24,15,8],[380,300,16,10,12]].map(a=>`<path d="${blob(...a,10)}" fill="#e7dcc0" opacity=".8"/>`).join('');
+ const land=NATIONS.map(n=>{const[cx,cy,rx,ry,sd]=n.map,d=blob(cx,cy,rx,ry,sd);return`<path d="${d}" transform="translate(7,9)" fill="#0b2a33" opacity=".22"/><path class="land" data-id="${n.id}" d="${d}" fill="${n.color}" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/><path d="${blob(cx-rx*.18,cy-ry*.2,rx*.45,ry*.38,sd+20,10)}" fill="#fff" opacity=".18" pointer-events="none"/>`}).join('');
+ el.innerHTML=`<svg class="map" viewBox="0 0 1000 560" role="img" aria-label="Map of five made-up countries"><defs><linearGradient id="sg${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)"/><stop offset="1" stop-color="var(--sea2)"/></linearGradient></defs><rect width="1000" height="560" fill="url(#sg${el.id})"/><g stroke="var(--ink)" stroke-opacity=".07" stroke-width="1.5" fill="none">${g}</g>${isl}<g>${land}</g><g class="routes"></g><g class="lbl"></g></svg>`;
+ el.querySelectorAll('.land').forEach(p=>p.addEventListener('click',()=>{if(!G||el.id!=='gmap'||p.dataset.id===G.id)return;partner=p.dataset.id;msg=null;renderTrade();$('#trade').scrollIntoView({behavior:'smooth'})}));
+}
+function labelMap(el,game){
+ el.querySelector('.lbl').innerHTML=NATIONS.map(n=>{const[cx,cy]=n.map,live=game&&N(n.id);
+  let t=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="32" font-weight="700">${n.name}</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="20">${live?fmt(live.money):TIER[n.tier]}</text>`;
+  if(live)t+=live.built.map((b,i)=>`<circle cx="${cx-22+i*22}" cy="${cy+40}" r="8" fill="${b?'#13242b':'#fff'}" stroke="#13242b" stroke-width="2.5"/>`).join('');
+  return t}).join('');
+ el.querySelectorAll('.land').forEach(p=>p.classList.toggle('you',!!game&&p.dataset.id===G.id));
+}
+function flash(a,b){const el=$('#gmap .routes');if(!el)return;const A=NATIONS.find(n=>n.id===a).map,B=NATIONS.find(n=>n.id===b).map;
+ const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,cx=(A[0]+B[0])/2-dy/L*70,cy=(A[1]+B[1])/2+dx/L*70,d=`M${A[0]},${A[1]+50}Q${cx},${cy} ${B[0]},${B[1]+50}`;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<path class="route" d="${d}"/><circle r="9" fill="var(--acc)" stroke="#fff" stroke-width="3"><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"/></circle>`;el.appendChild(g);setTimeout(()=>g.remove(),2600)}
+
+/* helpers */
+const P=()=>N(G.id),N=id=>G.N.find(n=>n.id===id),others=()=>G.N.filter(n=>n.id!==G.id);
+function need(n){const q={};n.projects.forEach((p,i)=>{if(!n.built[i])for(const r in p.need)q[r]=(q[r]||0)+p.need[r]});return q}
+const short=(n,r)=>Math.max(0,(need(n)[r]||0)-n.stock[r]);
+const spare=(n,r)=>Math.max(0,n.stock[r]-(need(n)[r]||0));
+const canBuild=(n,i)=>!n.built[i]&&n.money>=n.projects[i].cost&&Object.entries(n.projects[i].need).every(([r,q])=>n.stock[r]>=q);
+function news(t,c=''){G.news.unshift({y:G.year,t,c})}
+function sell(from,to,r){const pr=G.price[r];from.stock[r]--;to.stock[r]++;from.money+=pr;to.money-=pr;return pr}
+
+/* player actions */
+function buy(r){const me=P(),a=N(partner),pr=G.price[r];
+ if(me.money<pr||spare(a,r)<1)return;sell(a,me,r);G.st.trades++;G.st[r==='tech'?'techSpent':'rawSpent']+=pr;G.st.bought[r]=(G.st.bought[r]||0)+1;
+ msg=['ok',`You bought 1 ${RES[r][0]} from ${a.name} for ${fmt(pr)}.`];news(`You bought 1 ${RES[r][0]} from ${a.name} for ${fmt(pr)}.`,'me');flash(a.id,me.id);render()}
+function sellTo(r){const me=P(),a=N(partner),pr=G.price[r];
+ if(me.stock[r]<1||a.money<pr||short(a,r)<1)return;sell(me,a,r);G.st.trades++;G.st[r==='tech'?'techEarned':'rawEarned']+=pr;G.st.sold[r]=(G.st.sold[r]||0)+1;
+ msg=['ok',`You sold 1 ${RES[r][0]} to ${a.name} for ${fmt(pr)}.`];news(`You sold 1 ${RES[r][0]} to ${a.name} for ${fmt(pr)}.`,'me');flash(me.id,a.id);render()}
+function build(i){const me=P(),p=me.projects[i];if(!canBuild(me,i))return;for(const r in p.need)me.stock[r]-=p.need[r];me.money-=p.cost;me.built[i]=true;news(`You built: ${p.n}!`,'me');render();
+ if(me.built.every(Boolean)){G.over=true;setTimeout(finishRound,900)}}
+
+/* computer countries */
+function aiBuild(a){a.projects.forEach((p,i)=>{if(canBuild(a,i)){for(const r in p.need)a.stock[r]-=p.need[r];a.money-=p.cost;a.built[i]=true;news(`${a.name} built its ${p.n.toLowerCase()}.`)}})}
+function aiTrades(){
+ for(const A of shuffle(others()))for(const r of shuffle(RK)){
+  for(const B of shuffle(others().filter(b=>b!==A))){let q=0;while(short(A,r)>0&&spare(B,r)>0&&A.money>=G.price[r]){sell(B,A,r);q++}
+   if(q){news(`${B.name} sold ${q} ${RES[r][0]} to ${A.name}.`);flash(B.id,A.id)}}}}
+
+/* rounds */
+function startRound(id){S.name=$('#sname').value.trim();save();
+ G={id,year:1,price:Object.fromEntries(RK.map(r=>[r,RES[r][1]])),N:NATIONS.map(n=>({...n,stock:Object.fromEntries(RK.map(r=>[r,n.stock[r]||0])),built:[false,false,false]})),news:[],event:null,used:[],over:false,st:{trades:0,rawEarned:0,techEarned:0,rawSpent:0,techSpent:0,sold:{},bought:{}}};
+ partner=others().find(a=>a.tier!==P().tier).id;msg=null;
+ news(`Year 1. You lead ${P().name}. Build all three projects in ${MAXY} years.`,'me');
+ buildMap($('#gmap'));show('game');render()}
+function endYear(){if(G.over)return;
+ others().forEach(aiBuild);aiTrades();others().forEach(aiBuild);
+ if(G.year>=MAXY)return finishRound();
+ G.year++;G.N.forEach(n=>{for(const r in n.prod)n.stock[r]+=n.prod[r];n.money+=n.income});
+ G.event=null;
+ if(Math.random()<.5){const pool=EVENTS.filter(e=>!G.used.includes(e.t));if(pool.length){const e=pool[Math.floor(Math.random()*pool.length)];e.f();G.used.push(e.t);G.event=e;news(`Headline: ${e.t}. ${e.d}`)}}
+ news(`Year ${G.year} begins. Every country gets new resources and money.`);
+ msg=null;render();window.scrollTo({top:0,behavior:'smooth'})}
+function finishRound(){G.over=true;const me=P();
+ S.results[S.round]={id:me.id,name:me.name,tier:me.tier,startMoney:NATIONS.find(n=>n.id===me.id).money,income:me.income,built:me.built.filter(Boolean).length,done:me.built.every(Boolean),year:G.year,money:me.money,st:G.st,world:G.N.map(n=>[n.name,n.built.filter(Boolean).length,n.color])};
+ save();renderDebrief();show('debrief')}
+
+/* rendering */
+function show(id){['intro','game','debrief','final'].forEach(x=>$('#'+x).hidden=x!==id);renderTop(id);window.scrollTo(0,0)}
+function renderTop(view){let h='<div class="brand">Trade Winds</div>';
+ if(view==='game'&&G){const me=P();h+=`<span class="stat">Round <b>${S.round+1}</b> of 3</span><span class="stat">Year <b>${G.year}</b> of ${MAXY}</span><span class="stat">${me.name}: <b>${fmt(me.money)}</b></span><button id="restart">Restart round</button><button class="go" id="endyear">${G.year>=MAXY?'Finish the game':'End year '+G.year}</button>`}
+ else h+=`<span class="stat">${S.round<3?`Round <b>${S.round+1}</b> of 3`:'All rounds done'}</span>`;
+ $('#topbar').innerHTML=h;$('#endyear')?.addEventListener('click',endYear);$('#restart')?.addEventListener('click',()=>startRound(G.id))}
+function render(){renderTop('game');labelMap($('#gmap'),true);
+ $('#event').innerHTML=G.event?`<div class="event"><b>News: ${G.event.t}.</b> ${G.event.d}<br><span class="mute">Why it matters: ${G.event.w}</span></div>`:'';
+ renderMine();renderProjects();renderTrade();
+ $('#news').innerHTML=G.news.slice(0,30).map(n=>`<li class="${n.c}"><span class="mute">Year ${n.y}:</span> ${esc(n.t)}</li>`).join('')}
+function renderMine(){const me=P(),sh=RK.filter(r=>short(me,r)),sp=RK.filter(r=>spare(me,r));
+ $('#mine').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">${me.name}</h2><span class="tag">${TIER[me.tier]}</span></div>
+ <p class="mute" style="margin:4px 0 10px">${me.blurb}</p>
+ <p style="margin:0 0 10px"><b style="font-size:24px">${fmt(me.money)}</b> in the bank. You earn ${fmt(me.income)} each year.</p>
+ <p style="margin:0 0 6px"><b>You have:</b><br>${RK.filter(r=>me.stock[r]).map(r=>chip(r,me.stock[r])).join('')||'<span class="mute">nothing</span>'}</p>
+ <p style="margin:0 0 6px"><b>Still missing:</b><br>${sh.map(r=>chip(r,short(me,r),'')).join('')||'<span class="ok">nothing! Build your projects.</span>'}</p>
+ <p style="margin:0"><b>Extra to sell:</b><br>${sp.map(r=>chip(r,spare(me,r))).join('')||'<span class="mute">nothing extra</span>'}</p>`}
+function renderProjects(){const me=P();
+ $('#projects').innerHTML=me.projects.map((p,i)=>`<div class="proj ${me.built[i]?'built':''}"><b style="font-size:19px">${p.n}</b>
+  <div>${Object.entries(p.need).map(([r,q])=>chip(r,`${Math.min(me.stock[r],q)}/${q}`,!me.built[i]&&me.stock[r]<q?'miss':'')).join('')}<span class="chip ${!me.built[i]&&me.money<p.cost?'miss':''}">Money <b>${fmt(p.cost)}</b></span></div>
+  ${me.built[i]?'<b class="ok">Built!</b>':`<button class="go" data-build="${i}" ${canBuild(me,i)?'':'disabled'}>Build</button>`}</div>`).join('');
+ $('#projects').querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>build(+b.dataset.build)))}
+function renderTrade(){const me=P(),a=N(partner);
+ const buyR=RK.filter(r=>spare(a,r)>0),sellR=RK.filter(r=>short(a,r)>0);
+ $('#trade').innerHTML=`<h2>Trade</h2><p style="margin:0">Pick a country to trade with:</p>
+ <div class="tabs">${others().map(n=>`<button data-p="${n.id}" class="${n.id===a.id?'on':''}"><i style="background:${n.color}"></i>${n.name}</button>`).join('')}</div>
+ <p style="margin:0 0 12px"><b>${a.name}</b> is a ${TIER[a.tier].toLowerCase()}. It has <b>${fmt(a.money)}</b> and has built ${a.built.filter(Boolean).length} of 3 projects.</p>
+ <div class="desk">
+  <div class="side"><h3>Buy from ${a.name}</h3>${buyR.length?buyR.map(r=>`<div class="line"><span>${chip(r)} <span class="mute">${spare(a,r)} extra</span>${short(me,r)?' <b class="bad">You need this</b>':''}</span><button data-buy="${r}" ${me.money<G.price[r]?'disabled':''}>Buy 1 for ${fmt(G.price[r])}</button></div>`).join(''):'<p class="mute">They have nothing extra to sell right now.</p>'}</div>
+  <div class="side"><h3>Sell to ${a.name}</h3>${sellR.length?sellR.map(r=>`<div class="line"><span>${chip(r)} <span class="mute">they need ${short(a,r)}, you have ${me.stock[r]}</span>${me.stock[r]&&spare(me,r)<1?' <b class="bad">You need this too</b>':''}</span><button data-sell="${r}" ${me.stock[r]<1||a.money<G.price[r]?'disabled':''}>Sell 1 for ${fmt(G.price[r])}</button></div>`).join('')+(sellR.some(r=>a.money<G.price[r])?`<p class="mute" style="margin:8px 0 0">${a.name} cannot afford some of these yet.</p>`:''):'<p class="mute">They do not need anything right now.</p>'}</div>
+ </div>
+ ${msg?`<div class="msg ${msg[0]}">${msg[1]}</div>`:''}`;
+ const box=$('#trade');
+ box.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{partner=b.dataset.p;msg=null;renderTrade()}));
+ box.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.buy)));
+ box.querySelectorAll('[data-sell]').forEach(b=>b.addEventListener('click',()=>sellTo(b.dataset.sell)))}
+
+function renderIntro(){$('#sname').value=S.name||'';
+ $('#rounds').innerHTML=ROUNDS.map((r,i)=>{const res=S.results[i];return`<div class="rnd ${i===S.round?'now':i<S.round?'done':''}"><b>${r.t}</b>${r.d}<br><span class="mute">${res?`Played ${res.name}: built ${res.built} of 3`:i===S.round?'Up next':'Locked'}</span></div>`}).join('');
+ const cur=ROUNDS[S.round];$('#pickhead').textContent=cur?`${cur.t}: ${cur.d}`:'All rounds done';
+ $('#cards').innerHTML=NATIONS.map(n=>{const ok=cur&&n.tier===cur.tier,played=S.results.some(r=>r&&r.id===n.id);
+  return`<article class="ncard ${ok?'':'off'}"><header style="background:${n.color}"><h3>${n.name}</h3><span>${TIER[n.tier]}</span></header><div class="body">
+  <div>${n.blurb}</div><div>Starts with <b>${fmt(n.money)}</b></div>
+  <div><b>Has:</b><br>${Object.entries(n.stock).map(([r,q])=>chip(r,q)).join('')}</div>
+  <div><b>Must build:</b><ul>${n.projects.map(p=>`<li>${p.n}</li>`).join('')}</ul></div>
+  <button class="${ok?'go':''}" data-play="${n.id}" ${ok?'':'disabled'}>${ok?'Play as '+n.name:played?'Already played':'Not this round'}</button></div></article>`}).join('');
+ $('#cards').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>startRound(b.dataset.play)));
+ labelMap($('#imap'),false)}
+function renderDebrief(){const r=S.results[S.round],st=r.st,cur=S.answers[S.round];
+ $('#dbody').innerHTML=`<span class="tag">${ROUNDS[S.round].t} done</span>
+ <h2 style="margin-top:10px">${r.done?`${r.name} built all three projects in year ${r.year}!`:`${r.name} built ${r.built} of 3 projects`}</h2>
+ <div class="stats"><div><b>${r.built}/3</b>projects built</div><div><b>${r.done?r.year:MAXY}</b>years used</div><div><b>${r.st.trades}</b>trades made</div><div><b>${fmt(r.money)}</b>money left</div></div>
+ <div class="two"><div class="card"><h3>Your money</h3><table><tbody>
+  <tr><td>Earned selling natural resources</td><td>${fmt(st.rawEarned)}</td></tr><tr><td>Earned selling technology</td><td>${fmt(st.techEarned)}</td></tr>
+  <tr><td>Spent buying natural resources</td><td>${fmt(st.rawSpent)}</td></tr><tr><td>Spent buying technology</td><td>${fmt(st.techSpent)}</td></tr></tbody></table></div>
+  <div class="card"><h3>How every country did</h3>${r.world.map(([n,b,c])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${b/3*100}%;background:${c}"></i></span><span>${b}/3</span></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:18px"><fieldset class="likert"><legend><h3 style="margin:0">How easy or hard was it to play as ${r.name}?</h3></legend>
+ <div class="opts">${SCALE.map((s,i)=>`<label><input type="radio" name="lk" value="${i}" ${cur===i?'checked':''}><span>${i+1}</span>${s}</label>`).join('')}</div></fieldset>
+ <p class="mute" id="lkmsg" style="margin:8px 0 12px">${cur==null?'Pick one rating to continue.':'Saved. You can change it before you continue.'}</p>
+ <button class="go" id="next" ${cur==null?'disabled':''}>${S.round<2?'Go to '+ROUNDS[S.round+1].t:'See my results'}</button></div>`;
+ document.querySelectorAll('[name=lk]').forEach(x=>x.addEventListener('change',()=>{S.answers[S.round]=+x.value;save();$('#next').disabled=false;$('#lkmsg').textContent='Saved. You can change it before you continue.'}));
+ $('#next').addEventListener('click',()=>{if(S.answers[S.round]==null)return;S.round++;save();if(S.round>=3){renderFinal();show('final')}else{renderIntro();show('intro')}})}
+const listQ=o=>Object.entries(o||{}).map(([r,q])=>`${q} ${RES[r][0]}`).join(', ')||'Nothing';
+const DATA=[
+ ['Type of country',r=>TIER[r.tier]],['Starting money',r=>fmt(r.startMoney)],['Money earned each year',r=>fmt(r.income)],
+ ['Projects built',r=>`${r.built} of 3`],['Year finished',r=>r.done?`Year ${r.year}`:'Did not finish'],['Trades made',r=>r.st.trades],
+ ['Earned selling natural resources',r=>fmt(r.st.rawEarned)],['Earned selling technology',r=>fmt(r.st.techEarned)],
+ ['Spent buying natural resources',r=>fmt(r.st.rawSpent)],['Spent buying technology',r=>fmt(r.st.techSpent)],
+ ['Money left at the end',r=>fmt(r.money)],['What you sold',r=>listQ(r.st.sold)],['What you bought',r=>listQ(r.st.bought)],
+ ['Your rating',(r,i)=>S.answers[i]==null?'Not rated':SCALE[S.answers[i]]]];
+const PRICES=()=>RK.map(r=>`${RES[r][0]} ${fmt(RES[r][1])}`).join(', ');
+function summaryText(){const R=S.results;let t=`Trade Winds results\nName: ${S.name||'(no name)'}\n\nDATA FROM EACH ROUND\n`;
+ R.forEach((r,i)=>{if(!r)return;t+=`\n${ROUNDS[i].t}: ${r.name}\n`;DATA.forEach(([l,fn])=>t+=`  ${l}: ${fn(r,i)}\n`)});
+ t+=`\nStarting prices: ${PRICES()}\n\nREFLECTION\n`;
+ FQS.forEach((q,i)=>t+=`\n${i+1}. ${q}\n${(S.answers.f||[])[i]||''}\n`);return t}
+function renderFinal(){const R=S.results,f=S.answers.f||[];
+ $('#fbody').innerHTML=`<h2>Your results${S.name?': '+esc(S.name):''}</h2>
+ <p style="max-width:66ch;margin-top:0">Here is the data from your three rounds. Use it to answer the reflection questions below.</p>
+ <div class="card"><h3>Data from each round</h3><div class="scroll"><table class="data"><thead><tr><th></th>${R.map((r,i)=>r?`<th>${ROUNDS[i].t}<br><b style="color:var(--ink);font-size:19px">${r.name}</b></th>`:'').join('')}</tr></thead>
+ <tbody>${DATA.map(([l,fn])=>`<tr><th scope="row">${l}</th>${R.map((r,i)=>r?`<td>${esc(fn(r,i))}</td>`:'').join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="mute" style="margin:10px 0 0">Starting prices: ${PRICES()}.</p></div>
+ <div class="card" style="margin-top:18px"><h3>Your difficulty ratings</h3>${R.map((r,i)=>{if(!r)return'';const v=S.answers[i];return`<div class="bar wide"><span>${r.name}</span><span class="t"><i style="width:${v==null?0:(v+1)/5*100}%;background:${NATIONS.find(n=>n.id===r.id).color}"></i></span><span>${v==null?'Not rated':SCALE[v]}</span></div>`}).join('')}<p class="mute" style="margin:6px 0 0">A longer bar means it was harder to play.</p></div>
+ <div class="card" style="margin-top:18px"><h3>Reflection questions</h3>${FQS.map((q,i)=>`<div class="q"><label for="f${i}">${i+1}. ${q}</label><textarea id="f${i}">${esc(f[i]||'')}</textarea></div>`).join('')}
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="go" id="copy">Copy my results and answers</button><button id="print">Print</button><button id="again">Start over</button><span id="cmsg" class="mute"></span></div>
+ <textarea id="ctext" readonly hidden style="width:100%;min-height:200px;margin-top:12px"></textarea></div>`;
+ FQS.forEach((q,i)=>$('#f'+i).addEventListener('input',e=>{S.answers.f=S.answers.f||[];S.answers.f[i]=e.target.value;save()}));
+ $('#copy').addEventListener('click',async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);$('#cmsg').textContent='Copied! Paste it into your assignment.'}catch(e){const c=$('#ctext');c.hidden=false;c.value=t;c.select();$('#cmsg').textContent='Select the text below and copy it.'}});
+ $('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+ $('#again').addEventListener('click',e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to erase everything';return}S={name:'',round:0,results:[],answers:{}};save();renderIntro();show('intro')})}
+
+buildMap($('#imap'));
+if(S.round>=3){renderFinal();show('final')}else{renderIntro();show('intro')}
+}
+</script>
+</body>
+</html>
